@@ -1,45 +1,8 @@
-# import time
-# from pathlib import Path
-# from watchdog.events import FileSystemEvent, FileSystemEventHandler
-# from watchdog.observers import Observer
-
-# TEMP_EXTENSIONS = (".crdownload", ".part", ".tmp", ".download")
-
-
-# class MyEventHandler(FileSystemEventHandler):
-#     def on_created(self, event: FileSystemEvent) -> None:
-#         if event.is_directory:
-#             return
-#         file_path = event.src_path
-#         if not file_path.lower().endswith(TEMP_EXTENSIONS):
-#             print(f"[File Baru] {file_path}")
-
-#     def on_moved(self, event: FileSystemEvent) -> None:
-#         if event.is_directory:
-#             return
-#         file_path = event.dest_path
-#         if not file_path.lower().endswith(TEMP_EXTENSIONS):
-#             print(f"[Download Selesai] {file_path}")
-
-
-# download_folder = str(Path.home() / "Downloads")
-# observer = Observer()
-# observer.schedule(MyEventHandler(), download_folder, recursive=False)
-
-# print(f"Memantau folder: {download_folder}...")
-# observer.start()
-
-# try:
-#     while True:
-#         time.sleep(1)
-# except KeyboardInterrupt:
-#     observer.stop()
-# observer.join()
-
 import time
 from pathlib import Path
 from watchdog.events import FileSystemEvent, FileSystemEventHandler
 from watchdog.observers import Observer
+import config
 
 TEMP_EXTENSIONS = (".crdownload", ".part", ".tmp", ".download")
 
@@ -95,7 +58,7 @@ class MyEventHandler(FileSystemEventHandler):
             print(f"[File Hilang] {file_path}")
 
 
-download_folder = str(Path.home() / "Downloads")
+download_folder = config.DOWNLOADS_DIR
 observer = Observer()
 observer.schedule(MyEventHandler(), download_folder, recursive=False)
 

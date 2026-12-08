@@ -1,5 +1,6 @@
 import time
 from pathlib import Path
+from send2trash import send2trash
 from watchdog.events import FileSystemEvent, FileSystemEventHandler
 from watchdog.observers import Observer
 import config
@@ -8,14 +9,37 @@ TEMP_EXTENSIONS = (".crdownload", ".part", ".tmp", ".download")
 
 
 class MyEventHandler(FileSystemEventHandler):
-    def __init__(self) -> None:
+    def __init__(self, on_ready) -> None:
         super().__init__()
+        self.on_ready = on_ready    # fungsi dari main, dipanggil saat unduhan selesai
         self.file_diproses = set()  # poin 5: file yang sudah terdeteksi selesai
         self.diabaikan = set()      # poin 6: file yang sedang diurus aplikasi sendiri
 
     def abaikan(self, file_path: str) -> None:
-        # nanti dipanggil sebelum aplikasi memindah / menghapus file
+        # dipanggil sebelum aplikasi memindah / menghapus file
         self.diabaikan.add(file_path)
+        self.file_diproses.discard(file_path)  # BARU: file ini sudah tidak dipantau lagi
+
+    def hapus_ke_trash(self, file_path: str) -> bool:
+        # BARU: buang file ke Recycle Bin. Dipanggil timer saat waktu habis.
+        if not Path(file_path).exists():
+            print(f"[Dilewati, file sudah tidak ada] {file_path}")
+            return False
+
+        self.abaikan(file_path)  # supaya event hapus ini tidak dianggap "File Hilang"
+
+        for percobaan in range(config.MAX_RETRY):
+            try:
+                send2trash(file_path)
+                print(f"[Dihapus ke Recycle Bin] {file_path}")
+                return True
+            except OSError:
+                # biasanya karena file sedang dibuka program lain
+                print(f"[Gagal hapus, percobaan {percobaan + 1}/{config.MAX_RETRY}] {file_path}")
+                time.sleep(1)
+
+        self.diabaikan.discard(file_path)  # gagal, jangan abaikan event berikutnya
+        return False
 
     def on_moved(self, event: FileSystemEvent) -> None:
         if event.is_directory:
@@ -36,6 +60,7 @@ class MyEventHandler(FileSystemEventHandler):
                 return
             self.file_diproses.add(dest)
             print(f"[Download Selesai] {dest}")
+            self.on_ready(dest)
 
         # poin 7: file yang sedang dipantau di-rename / dipindah pengguna
         elif src in self.file_diproses:
@@ -58,16 +83,25 @@ class MyEventHandler(FileSystemEventHandler):
             print(f"[File Hilang] {file_path}")
 
 
-download_folder = config.DOWNLOADS_DIR
-observer = Observer()
-observer.schedule(MyEventHandler(), download_folder, recursive=False)
+def buat_observer(folder, on_ready):
+    handler = MyEventHandler(on_ready)  # BARU: handler disimpan supaya bisa dikembalikan
+    observer = Observer()
+    observer.schedule(handler, folder, recursive=False)
+    return observer, handler            # BARU: mengembalikan dua hal
 
-print(f"Memantau folder: {download_folder}...")
-observer.start()
 
-try:
-    while True:
-        time.sleep(1)
-except KeyboardInterrupt:
-    observer.stop()
-observer.join()
+# bagian ini hanya jalan kalau watcher.py dijalankan langsung (untuk uji sendiri)
+if __name__ == "__main__":
+    observer, handler = buat_observer(
+        config.DOWNLOADS_DIR,
+        lambda path: print(f"[Main tiruan menerima] {path}"),
+    )
+    print(f"Memantau folder: {config.DOWNLOADS_DIR}...")
+    observer.start()
+
+    try:
+        while True:
+            time.sleep(1)
+    except KeyboardInterrupt:
+        observer.stop()
+    observer.join()

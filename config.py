@@ -14,8 +14,8 @@ DURATIONS = {
     "1 Bulan": timedelta(days=30),
     "1 Tahun": timedelta(days=365),
 }
-REMIND_AGAIN_MINUTES = 1
-CHECK_INTERVAL_SEC = 5
+REMIND_AGAIN_MINUTES = 1      # untuk uji cepat: ubah jadi 1
+CHECK_INTERVAL_SEC = 5        # untuk uji cepat: ubah jadi 5
 MAX_RETRY = 3
 DEMO_MODE = False
 

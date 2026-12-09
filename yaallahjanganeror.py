@@ -57,9 +57,7 @@ class UIManager:
         except Exception:
             pass
 
-    # ==========================================
     # HEADER
-    # ==========================================
     def buat_header(self, parent, judul, subjudul, mode="detect"):
         width = 430
         height = 122
@@ -83,9 +81,9 @@ class UIManager:
         canvas.create_rectangle(0, height - 3, width - 85, height, fill="#2563EB", outline="")
         canvas.create_rectangle(width - 85, height - 3, width, height, fill="#DC2626", outline="")
 
-        # ==========================================
+        
         # KARAKTER PANDA 
-        # ==========================================
+      
         outline_dark = "#0F172A"
 
         # 1. Jubah Biru
@@ -174,9 +172,9 @@ class UIManager:
             font=("Segoe UI", 10)
         )
 
-    # ==========================================
+    
     # FILE PDF
-    # ==========================================
+  
     def buat_kartu_file(self, parent, nama_file):
         outer = tk.Frame(
             parent,
@@ -220,9 +218,9 @@ class UIManager:
             justify="left"
         ).pack(anchor="w", pady=(2, 0))
 
-    # ==========================================
+    
     # SUB-HEADER 
-    # ==========================================
+  
     def buat_label_pertanyaan(self, parent, teks):
         row = tk.Frame(parent, bg=self.BG)
         row.pack(fill="x", padx=18, pady=(2, 8))
@@ -367,7 +365,7 @@ class UIManager:
         return card
 
 
-    # DIALOG MINI: CUSTOM DURATION
+    # CUSTOM DURATION
     
     def _buka_dialog_custom_durasi(self, parent_popup, on_confirm):
         dialog = tk.Toplevel(parent_popup)
@@ -637,17 +635,17 @@ class UIManager:
         return popup
 
 
-# ==========================================
+
 # UJI COBA 
-# ==========================================      
+ 
 if __name__ == "__main__":
     root = tk.Tk()
     root.withdraw()
 
     ui = UIManager(root)
 
-    # Atur berapa menit jeda sebelum "Time to Review"
-    JEDA_PENGINGAT_MENIT = 0.1
+    # jeda sebelum "Time to Review"
+    JEDA_PENGINGAT_MENIT = 5
     JEDA_MILIDETIK = int(JEDA_PENGINGAT_MENIT * 60 * 1000)
 
     def saat_aksi_review(nama_file, aksi):
@@ -659,7 +657,6 @@ if __name__ == "__main__":
 
         if aksi == "tanya_nanti":
             print(f"[TIMER] Menunggu {JEDA_PENGINGAT_MENIT} menit sebelum memunculkan 'Time to Review!'...")
-            # Jadwalkan pop-up "Time to Review!" muncul setelah jeda menit
             root.after(JEDA_MILIDETIK, lambda: munculkan_review(nama_file))
         else:
             root.destroy()

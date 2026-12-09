@@ -1,30 +1,44 @@
 import ctypes
+import math
 import sys
 import tkinter as tk
 from tkinter import messagebox
 
+if sys.platform == "win32":
+    try:
+        ctypes.windll.shcore.SetProcessDpiAwareness(1)
+    except Exception:
+        try:
+            ctypes.windll.user32.SetProcessDPIAware()
+        except Exception:
+            pass
+
 
 class UIManager:
+    
     BG = "#0B1320"
-    SURFACE = "#131F33"
+    SURFACE = "#111C2E"
     CARD_BORDER = "#243652"
-    BLUE = "#1565C0"
-    BLUE_HOVER = "#1E78DE"
-    RED = "#B8293D"
-    RED_HOVER = "#D1364B"
-    CYAN = "#0E7490"
-    CYAN_HOVER = "#148BA8"
-    SLATE = "#213047"
-    SLATE_HOVER = "#2C3F5E"
-    GREEN = "#18866C"
-    GREEN_HOVER = "#209E80"
+    BLUE = "#0E63C7"
+    BLUE_HOVER = "#1875E0"
+    BLUE_BORDER = "#2B82E8"
+    RED = "#B52438"
+    RED_HOVER = "#CC3146"
+    RED_BORDER = "#D94559"
+    SLATE = "#192538"
+    SLATE_HOVER = "#23334D"
+    SLATE_BORDER = "#2E4263"
+    GREEN = "#157F64"
+    GREEN_HOVER = "#1D9979"
+    GREEN_BORDER = "#2AB38F"
     WHITE = "#FFFFFF"
-    MUTED = "#B8C7DC"
+    MUTED = "#A3B4CC"
     ACCENT_BLUE = "#38BDF8"
 
     def __init__(self, root):
         self.root = root
-        
+
+    
     def _atur_titlebar_gelap(self, window):
         if sys.platform != "win32":
             return
@@ -43,9 +57,12 @@ class UIManager:
         except Exception:
             pass
 
+    # ==========================================
+    # HEADER
+    # ==========================================
     def buat_header(self, parent, judul, subjudul, mode="detect"):
-        width = 360
-        height = 100
+        width = 430
+        height = 122
 
         canvas = tk.Canvas(
             parent,
@@ -55,114 +72,132 @@ class UIManager:
             highlightthickness=0
         )
         canvas.pack(fill="x")
-        
-        canvas.create_rectangle(0, 0, width, height - 3, fill="#0D192B", outline="")
-        canvas.create_polygon(0, 0, 155, 0, 85, height - 3, 0, height - 3, fill="#112A4E", outline="")
-        canvas.create_polygon(width, 0, width - 40, 0, width - 105, height - 3, width - 65, height - 3, fill="#8F1D2C", outline="")
-        canvas.create_polygon(width, 0, width, 50, width - 52, height - 3, width - 72, height - 3, fill="#1565C0", outline="")
 
-        canvas.create_rectangle(0, height - 3, width - 72, height, fill="#2563EB", outline="")
-        canvas.create_rectangle(width - 72, height - 3, width, height, fill="#DC2626", outline="")
+        # Latar belakang 
+        canvas.create_rectangle(0, 0, width, height - 3, fill="#0D1829", outline="")
+        canvas.create_polygon(0, 0, 175, 0, 100, height - 3, 0, height - 3, fill="#112647", outline="")
+        canvas.create_polygon(width - 75, 0, width - 48, 0, width - 125, height - 3, width - 152, height - 3, fill="#B52438", outline="")
+        canvas.create_polygon(width - 38, 0, width - 11, 0, width - 88, height - 3, width - 115, height - 3, fill="#0E63C7", outline="")
 
+        # Garis bawah
+        canvas.create_rectangle(0, height - 3, width - 85, height, fill="#2563EB", outline="")
+        canvas.create_rectangle(width - 85, height - 3, width, height, fill="#DC2626", outline="")
+
+        # ==========================================
+        # KARAKTER PANDA 
+        # ==========================================
         outline_dark = "#0F172A"
 
+        # 1. Jubah Biru
         canvas.create_polygon(
-            10, 97, 16, 65, 32, 55, 78, 55, 90, 73, 94, 97,
-            fill="#1565C0", outline=outline_dark, width=1.8, smooth=True
+            14, 118, 22, 78, 38, 66, 92, 66, 106, 86, 110, 118,
+            fill="#1565C0", outline=outline_dark, width=2, smooth=True
         )
-        canvas.create_line(18, 97, 26, 69, fill="#0D47A1", width=1.5)
-        canvas.create_line(84, 97, 80, 67, fill="#0D47A1", width=1.5)
+        canvas.create_line(24, 118, 32, 82, fill="#0D47A1", width=2)
+        canvas.create_line(98, 118, 94, 80, fill="#0D47A1", width=2)
 
-        canvas.create_oval(27, 59, 80, 107, fill="#F8FAFC", outline=outline_dark, width=1.8)
-        canvas.create_arc(27, 55, 80, 85, start=180, extent=180, fill="#1E293B", outline=outline_dark, width=1.5)
+        # 2. Badan Panda
+        canvas.create_oval(32, 72, 94, 128, fill="#F8FAFC", outline=outline_dark, width=2)
+        canvas.create_arc(32, 67, 94, 102, start=180, extent=180, fill="#1E293B", outline=outline_dark, width=2)
 
+        # 3. Syal Merah
         canvas.create_polygon(
-            19, 61, 24, 50, 78, 50, 83, 62, 66, 69, 36, 69,
-            fill="#DC2626", outline=outline_dark, width=1.8, smooth=True
+            23, 74, 29, 61, 91, 61, 97, 75, 77, 83, 43, 83,
+            fill="#DC2626", outline=outline_dark, width=2, smooth=True
         )
-        canvas.create_line(28, 59, 52, 64, 75, 59, fill="#991B1B", width=1.5, smooth=True)
+        canvas.create_line(34, 72, 61, 78, 88, 71, fill="#991B1B", width=2, smooth=True)
 
-        canvas.create_oval(22, 10, 39, 27, fill="#1E293B", outline=outline_dark, width=1.8)
-        canvas.create_oval(27, 15, 35, 23, fill="#0F172A", outline="")
-        canvas.create_oval(64, 10, 81, 27, fill="#1E293B", outline=outline_dark, width=1.8)
-        canvas.create_oval(69, 15, 77, 23, fill="#0F172A", outline="")
+        # 4. Telinga Panda
+        canvas.create_oval(27, 14, 47, 34, fill="#1E293B", outline=outline_dark, width=2)
+        canvas.create_oval(32, 19, 42, 29, fill="#0F172A", outline="")
+        canvas.create_oval(76, 14, 96, 34, fill="#1E293B", outline=outline_dark, width=2)
+        canvas.create_oval(81, 19, 91, 29, fill="#0F172A", outline="")
 
-        canvas.create_oval(24, 15, 80, 61, fill="#FFFFFF", outline=outline_dark, width=1.8)
+        # 5. Kepala Panda
+        canvas.create_oval(30, 20, 94, 74, fill="#FFFFFF", outline=outline_dark, width=2)
 
-        canvas.create_oval(32, 31, 47, 46, fill="#1E293B", outline="")
-        canvas.create_oval(58, 31, 73, 46, fill="#1E293B", outline="")
-        canvas.create_oval(38, 34, 43, 39, fill="#FFFFFF", outline="")
-        canvas.create_oval(63, 34, 68, 39, fill="#FFFFFF", outline="")
-        canvas.create_oval(36, 40, 38, 42, fill="#FFFFFF", outline="")
-        canvas.create_oval(61, 40, 63, 42, fill="#FFFFFF", outline="")
+        # 6. Lingkar Mata & Bola Mata
+        canvas.create_oval(39, 38, 56, 55, fill="#1E293B", outline="")
+        canvas.create_oval(68, 38, 85, 55, fill="#1E293B", outline="")
+        canvas.create_oval(46, 42, 52, 48, fill="#FFFFFF", outline="")
+        canvas.create_oval(74, 42, 80, 48, fill="#FFFFFF", outline="")
+        canvas.create_oval(43, 49, 46, 52, fill="#FFFFFF", outline="")
+        canvas.create_oval(71, 49, 74, 52, fill="#FFFFFF", outline="")
 
-        canvas.create_oval(49, 43, 56, 48, fill="#0F172A", outline="")
-        canvas.create_line(52, 48, 52, 51, fill=outline_dark, width=1.5)
-        canvas.create_arc(46, 47, 52, 53, start=190, extent=160, style="arc", outline=outline_dark, width=1.6)
-        canvas.create_arc(52, 47, 58, 53, start=190, extent=160, style="arc", outline=outline_dark, width=1.6)
+        # 7. Hidung & Senyum
+        canvas.create_oval(58, 52, 66, 58, fill="#0F172A", outline="")
+        canvas.create_line(62, 58, 62, 62, fill=outline_dark, width=2)
+        canvas.create_arc(54, 57, 62, 65, start=190, extent=160, style="arc", outline=outline_dark, width=2)
+        canvas.create_arc(62, 57, 70, 65, start=190, extent=160, style="arc", outline=outline_dark, width=2)
 
         if mode == "detect":
-            canvas.create_polygon(84, 25, 89, 17, 92, 19, fill="#EF4444", outline="")
-            canvas.create_polygon(86, 29, 96, 23, 98, 26, fill="#EF4444", outline="")
-            canvas.create_polygon(86, 32, 95, 33, 94, 36, fill="#2563EB", outline="")
+            # Aksen Garis Seru Merah-Biru
+            canvas.create_polygon(99, 31, 105, 21, 108, 24, fill="#EF4444", outline="")
+            canvas.create_polygon(102, 35, 114, 29, 116, 33, fill="#EF4444", outline="")
+            canvas.create_polygon(102, 39, 113, 40, 112, 44, fill="#2563EB", outline="")
 
+            # Dokumen PDF di tangan panda
             canvas.create_polygon(
-                56, 53, 80, 55, 76, 88, 52, 86,
-                fill="#FFFFFF", outline=outline_dark, width=1.5
+                66, 65, 93, 68, 88, 106, 61, 103,
+                fill="#FFFFFF", outline=outline_dark, width=2
             )
-            canvas.create_polygon(56, 53, 62, 54, 55, 59, fill="#CBD5E1", outline=outline_dark, width=1.1)
-            canvas.create_line(64, 60, 75, 61, fill="#94A3B8", width=1.4)
-            canvas.create_line(60, 64, 74, 66, fill="#94A3B8", width=1.4)
-            canvas.create_polygon(55, 69, 75, 71, 73, 81, 53, 79, fill="#DC2626", outline="")
-            canvas.create_text(64, 75, text="PDF", fill="#FFFFFF", font=("Segoe UI", 6, "bold"))
+            canvas.create_polygon(66, 65, 73, 66, 65, 72, fill="#CBD5E1", outline=outline_dark, width=1)
+            canvas.create_line(75, 73, 88, 74, fill="#94A3B8", width=2)
+            canvas.create_line(71, 78, 87, 80, fill="#94A3B8", width=2)
+            canvas.create_polygon(65, 84, 88, 87, 86, 99, 63, 96, fill="#DC2626", outline="")
+            canvas.create_text(76, 91, text="PDF", fill="#FFFFFF", font=("Segoe UI", 7, "bold"))
 
-            canvas.create_oval(39, 70, 58, 83, fill="#1E293B", outline=outline_dark, width=1.6)
-            canvas.create_oval(73, 68, 86, 81, fill="#1E293B", outline=outline_dark, width=1.6)
+            # Tangan memegang PDF
+            canvas.create_oval(46, 85, 68, 100, fill="#1E293B", outline=outline_dark, width=2)
+            canvas.create_oval(85, 83, 100, 98, fill="#1E293B", outline=outline_dark, width=2)
         else:
-            canvas.create_text(14, 28, text="?", fill="#38BDF8", font=("Segoe UI", 19, "bold"))
-            canvas.create_oval(45, 55, 62, 69, fill="#1E293B", outline=outline_dark, width=1.6)
-            canvas.create_oval(35, 67, 55, 83, fill="#1E293B", outline=outline_dark, width=1.6)
-            canvas.create_oval(59, 77, 81, 90, fill="#1E293B", outline=outline_dark, width=1.6)
-            
+            # Tanda tanya biru
+            canvas.create_text(17, 34, text="?", fill="#38BDF8", font=("Segoe UI", 22, "bold"))
+            # Tangan berpikir
+            canvas.create_oval(53, 67, 73, 83, fill="#1E293B", outline=outline_dark, width=2)
+            canvas.create_oval(42, 81, 64, 99, fill="#1E293B", outline=outline_dark, width=2)
+            canvas.create_oval(70, 93, 95, 108, fill="#1E293B", outline=outline_dark, width=2)
+
+        # Judul & Subjudul Header
         canvas.create_text(
-            112, 40,
+            132, 48,
             text=judul,
             anchor="w",
             fill=self.WHITE,
-            font=("Segoe UI", 15, "bold")
+            font=("Segoe UI", 16, "bold")
         )
         canvas.create_text(
-            112, 62,
+            132, 75,
             text=subjudul,
             anchor="w",
             fill=self.MUTED,
-            font=("Segoe UI", 9)
+            font=("Segoe UI", 10)
         )
 
+    # ==========================================
+    # FILE PDF
+    # ==========================================
     def buat_kartu_file(self, parent, nama_file):
         outer = tk.Frame(
             parent,
             bg=self.SURFACE,
             highlightbackground=self.CARD_BORDER,
             highlightthickness=1,
-            padx=10,
-            pady=7
+            padx=14,
+            pady=12
         )
-        outer.pack(fill="x", padx=14, pady=(8, 8))
+        outer.pack(fill="x", padx=18, pady=(12, 12))
 
-        icon_canvas = tk.Canvas(
+        pdf_badge = tk.Label(
             outer,
-            width=28,
-            height=34,
-            bg=self.SURFACE,
-            highlightthickness=0
+            text="PDF",
+            font=("Segoe UI", 10, "bold"),
+            bg="#D32F2F",
+            fg=self.WHITE,
+            width=5,
+            height=2
         )
-        icon_canvas.pack(side="left", padx=(2, 10))
-
-        icon_canvas.create_polygon(2, 2, 19, 2, 26, 9, 26, 32, 2, 32, fill="#F1F5F9", outline="#CBD5E1")
-        icon_canvas.create_polygon(19, 2, 19, 9, 26, 9, fill="#CBD5E1", outline="")
-        icon_canvas.create_rectangle(4, 15, 24, 26, fill="#D32F2F", outline="")
-        icon_canvas.create_text(14, 21, text="PDF", fill="#FFFFFF", font=("Segoe UI", 7, "bold"))
+        pdf_badge.pack(side="left", padx=(2, 14))
 
         info_frame = tk.Frame(outer, bg=self.SURFACE)
         info_frame.pack(side="left", fill="both", expand=True)
@@ -170,7 +205,7 @@ class UIManager:
         tk.Label(
             info_frame,
             text="FILE PDF",
-            font=("Segoe UI", 8, "bold"),
+            font=("Segoe UI", 9, "bold"),
             bg=self.SURFACE,
             fg=self.ACCENT_BLUE
         ).pack(anchor="w")
@@ -178,87 +213,100 @@ class UIManager:
         tk.Label(
             info_frame,
             text=nama_file,
-            font=("Segoe UI", 10, "bold"),
+            font=("Segoe UI", 11, "bold"),
             bg=self.SURFACE,
             fg=self.WHITE,
-            wraplength=265,
+            wraplength=290,
             justify="left"
-        ).pack(anchor="w", pady=(1, 0))
+        ).pack(anchor="w", pady=(2, 0))
 
-  
+    # ==========================================
+    # SUB-HEADER 
+    # ==========================================
     def buat_label_pertanyaan(self, parent, teks):
         row = tk.Frame(parent, bg=self.BG)
-        row.pack(fill="x", padx=14, pady=(0, 5))
+        row.pack(fill="x", padx=18, pady=(2, 8))
 
-        bar = tk.Frame(row, bg=self.ACCENT_BLUE, width=3, height=15)
-        bar.pack(side="left", padx=(0, 7))
+        bar = tk.Frame(row, bg=self.ACCENT_BLUE, width=3, height=18)
+        bar.pack(side="left", padx=(0, 9))
 
         tk.Label(
             row,
             text=teks,
-            font=("Segoe UI", 10, "bold"),
+            font=("Segoe UI", 11, "bold"),
             bg=self.BG,
             fg=self.WHITE
         ).pack(side="left")
 
-  
+
     def _gambar_ikon_vektor(self, canvas, tipe, bg_warna):
         canvas.delete("all")
         canvas.configure(bg=bg_warna)
         c = self.WHITE
 
         if tipe == "trash":
-            canvas.create_line(6, 7, 18, 7, fill=c, width=1.4)
-            canvas.create_rectangle(9, 4, 15, 7, outline=c, width=1.3)
-            canvas.create_polygon(7, 7, 17, 7, 16, 19, 8, 19, outline=c, fill="", width=1.4)
-            canvas.create_line(10, 10, 10, 16, fill=c, width=1.3)
-            canvas.create_line(14, 10, 14, 16, fill=c, width=1.3)
+            canvas.create_line(7, 9, 25, 9, fill=c, width=2)
+            canvas.create_rectangle(12, 6, 20, 9, outline=c, width=2)
+            canvas.create_polygon(9, 9, 23, 9, 21, 26, 11, 26, outline=c, fill="", width=2)
+            canvas.create_line(13, 12, 14, 24, fill=c, width=1)
+            canvas.create_line(19, 12, 18, 24, fill=c, width=1)
+            canvas.create_line(10, 15, 22, 15, fill=c, width=1)
+            canvas.create_line(11, 20, 21, 20, fill=c, width=1)
 
         elif tipe == "calendar":
-            canvas.create_rectangle(6, 6, 18, 18, outline=c, width=1.4)
-            canvas.create_line(6, 10, 18, 10, fill=c, width=1.3)
-            canvas.create_line(9, 4, 9, 8, fill=c, width=1.4)
-            canvas.create_line(15, 4, 15, 8, fill=c, width=1.4)
-            canvas.create_oval(9, 13, 11, 15, fill=c, outline="")
-            canvas.create_oval(13, 13, 15, 15, fill=c, outline="")
+            canvas.create_rectangle(7, 8, 25, 25, outline=c, width=2)
+            canvas.create_line(7, 13, 25, 13, fill=c, width=2)
+            canvas.create_line(12, 5, 12, 10, fill=c, width=2)
+            canvas.create_line(20, 5, 20, 10, fill=c, width=2)
+            for gx in (11, 15, 19):
+                for gy in (16, 20):
+                    canvas.create_rectangle(gx, gy, gx + 2, gy + 2, fill=c, outline="")
 
-        elif tipe == "clock":
-            canvas.create_oval(6, 6, 18, 18, outline=c, width=1.4)
-            canvas.create_line(12, 12, 12, 8, fill=c, width=1.4)
-            canvas.create_line(12, 12, 15, 12, fill=c, width=1.4)
+        elif tipe == "gear":
+            cx, cy = 16, 16
+            pts = []
+            for i in range(16):
+                angle = i * (2 * math.pi / 16)
+                r = 10 if i % 2 == 0 else 7
+                pts.extend([round(cx + r * math.cos(angle)), round(cy + r * math.sin(angle))])
+            canvas.create_polygon(pts, outline=c, fill="", width=2)
+            canvas.create_oval(12, 12, 20, 20, outline=c, width=2)
 
         elif tipe == "bell":
-            canvas.create_arc(7, 5, 17, 15, start=0, extent=180, style="arc", outline=c, width=1.4)
-            canvas.create_line(7, 10, 6, 16, fill=c, width=1.4)
-            canvas.create_line(17, 10, 18, 16, fill=c, width=1.4)
-            canvas.create_line(4, 16, 20, 16, fill=c, width=1.4)
-            canvas.create_arc(10, 16, 14, 19, start=180, extent=180, style="arc", outline=c, width=1.4)
+            canvas.create_arc(9, 6, 23, 20, start=0, extent=180, style="arc", outline=c, width=2)
+            canvas.create_line(9, 13, 8, 22, fill=c, width=2)
+            canvas.create_line(23, 13, 24, 22, fill=c, width=2)
+            canvas.create_line(6, 22, 26, 22, fill=c, width=2)
+            canvas.create_arc(13, 22, 19, 26, start=180, extent=180, style="arc", outline=c, width=2)
 
         elif tipe == "save":
-            canvas.create_polygon(6, 5, 16, 5, 18, 8, 18, 18, 6, 18, outline=c, fill="", width=1.4)
-            canvas.create_rectangle(9, 5, 15, 10, outline=c, width=1.3)
-            canvas.create_rectangle(9, 13, 15, 18, outline=c, width=1.3)
+            canvas.create_polygon(7, 6, 22, 6, 25, 9, 25, 25, 7, 25, outline=c, fill="", width=2)
+            canvas.create_rectangle(11, 6, 20, 12, outline=c, width=2)
+            canvas.create_rectangle(11, 16, 21, 25, outline=c, width=2)
 
-   
-    def buat_tombol_aksi(self, parent, tipe_ikon, judul, subjudul, warna, hover, command):
+    # TOMBOL AKSI MODERN (BORDER & IKON TAJAM)
+    
+    def buat_tombol_aksi(self, parent, tipe_ikon, judul, subjudul, warna, hover, border_warna, command):
         card = tk.Frame(
             parent,
             bg=warna,
-            padx=10,
-            pady=5,
+            highlightbackground=border_warna,
+            highlightthickness=1,
+            padx=12,
+            pady=9,
             cursor="hand2"
         )
-        card.pack(fill="x", padx=14, pady=2.5)
+        card.pack(fill="x", padx=18, pady=4)
 
         icon_canvas = tk.Canvas(
             card,
-            width=24,
-            height=24,
+            width=32,
+            height=32,
             bg=warna,
             highlightthickness=0,
             cursor="hand2"
         )
-        icon_canvas.pack(side="left", padx=(0, 8))
+        icon_canvas.pack(side="left", padx=(2, 12))
         self._gambar_ikon_vektor(icon_canvas, tipe_ikon, warna)
 
         text_box = tk.Frame(card, bg=warna, cursor="hand2")
@@ -267,7 +315,7 @@ class UIManager:
         lbl_judul = tk.Label(
             text_box,
             text=judul,
-            font=("Segoe UI", 10, "bold"),
+            font=("Segoe UI", 11, "bold"),
             bg=warna,
             fg=self.WHITE,
             anchor="w",
@@ -278,23 +326,23 @@ class UIManager:
         lbl_sub = tk.Label(
             text_box,
             text=subjudul,
-            font=("Segoe UI", 8),
+            font=("Segoe UI", 9),
             bg=warna,
             fg="#E2E8F0",
             anchor="w",
             cursor="hand2"
         )
-        lbl_sub.pack(fill="x")
+        lbl_sub.pack(fill="x", pady=(1, 0))
 
         lbl_arrow = tk.Label(
             card,
             text="›",
-            font=("Segoe UI", 14, "bold"),
+            font=("Segoe UI", 16, "bold"),
             bg=warna,
-            fg="#E2E8F0",
+            fg=self.WHITE,
             cursor="hand2"
         )
-        lbl_arrow.pack(side="right", padx=(4, 2))
+        lbl_arrow.pack(side="right", padx=(6, 2))
 
         widgets = [card, text_box, lbl_judul, lbl_sub, lbl_arrow]
 
@@ -318,9 +366,9 @@ class UIManager:
 
         return card
 
- 
-    #CUSTOM DURATION
-   
+
+    # DIALOG MINI: CUSTOM DURATION
+    
     def _buka_dialog_custom_durasi(self, parent_popup, on_confirm):
         dialog = tk.Toplevel(parent_popup)
         dialog.title("🐼 Custom Duration")
@@ -330,18 +378,18 @@ class UIManager:
         dialog.grab_set()
         self._atur_titlebar_gelap(dialog)
 
-        top_bar = tk.Canvas(dialog, width=290, height=3, bg=self.BG, highlightthickness=0)
+        top_bar = tk.Canvas(dialog, width=320, height=3, bg=self.BG, highlightthickness=0)
         top_bar.pack(fill="x")
-        top_bar.create_rectangle(0, 0, 210, 3, fill="#2563EB", outline="")
-        top_bar.create_rectangle(210, 0, 290, 3, fill="#DC2626", outline="")
+        top_bar.create_rectangle(0, 0, 230, 3, fill="#2563EB", outline="")
+        top_bar.create_rectangle(230, 0, 320, 3, fill="#DC2626", outline="")
 
         tk.Label(
             dialog,
             text="Custom Auto-Delete Timer",
-            font=("Segoe UI", 11, "bold"),
+            font=("Segoe UI", 12, "bold"),
             bg=self.BG,
             fg=self.WHITE
-        ).pack(anchor="w", padx=16, pady=(12, 2))
+        ).pack(anchor="w", padx=18, pady=(14, 3))
 
         tk.Label(
             dialog,
@@ -349,11 +397,10 @@ class UIManager:
             font=("Segoe UI", 9),
             bg=self.BG,
             fg=self.MUTED
-        ).pack(anchor="w", padx=16, pady=(0, 10))
+        ).pack(anchor="w", padx=18, pady=(0, 12))
 
-        # Input Angka + Pilihan Satuan
         input_row = tk.Frame(dialog, bg=self.BG)
-        input_row.pack(fill="x", padx=16, pady=(0, 12))
+        input_row.pack(fill="x", padx=18, pady=(0, 14))
 
         nilai_var = tk.StringVar(value="3")
         entry_angka = tk.Entry(
@@ -397,9 +444,8 @@ class UIManager:
         )
         dropdown.pack(side="left", fill="x", expand=True, ipady=2)
 
-        # Tombol Batal & Simpan
         btn_row = tk.Frame(dialog, bg=self.BG)
-        btn_row.pack(fill="x", padx=16, pady=(2, 14))
+        btn_row.pack(fill="x", padx=18, pady=(2, 16))
 
         def simpan_custom():
             teks = nilai_var.get().strip()
@@ -425,7 +471,7 @@ class UIManager:
             activeforeground=self.WHITE,
             relief="flat",
             padx=12,
-            pady=5,
+            pady=6,
             cursor="hand2",
             command=dialog.destroy
         )
@@ -435,19 +481,18 @@ class UIManager:
             btn_row,
             text="Apply Timer",
             font=("Segoe UI", 9, "bold"),
-            bg=self.CYAN,
+            bg=self.BLUE,
             fg=self.WHITE,
-            activebackground=self.CYAN_HOVER,
+            activebackground=self.BLUE_HOVER,
             activeforeground=self.WHITE,
             relief="flat",
             padx=12,
-            pady=5,
+            pady=6,
             cursor="hand2",
             command=simpan_custom
         )
         btn_ok.pack(side="left", expand=True, fill="x", padx=(5, 0))
 
-        
         dialog.update_idletasks()
         parent_popup.update_idletasks()
         x = parent_popup.winfo_x() + (parent_popup.winfo_width() - dialog.winfo_width()) // 2
@@ -458,7 +503,8 @@ class UIManager:
         dialog.bind("<Escape>", lambda _: dialog.destroy())
 
    
-    # POP-UP 1: NEW FILE DETECTED 
+    # POP-UP 1: NEW FILE DETECTED
+    
     def popup_file_baru(self, nama_file, callback):
         popup = tk.Toplevel(self.root)
         popup.title("🐼 Panda Cleaner")
@@ -483,24 +529,24 @@ class UIManager:
         self.buat_tombol_aksi(
             popup, "trash",
             "Delete after 1 day",
-            "Automatically remove after one day.",
-            self.BLUE, self.BLUE_HOVER,
+            "Automatically remove this file after 24 hours.",
+            self.BLUE, self.BLUE_HOVER, self.BLUE_BORDER,
             lambda: pilih_aksi("1_hari")
         )
 
         self.buat_tombol_aksi(
             popup, "calendar",
             "Delete after 1 week",
-            "Automatically remove after one week.",
-            self.RED, self.RED_HOVER,
+            "Automatically remove this file after 7 days.",
+            self.RED, self.RED_HOVER, self.RED_BORDER,
             lambda: pilih_aksi("1_minggu")
         )
 
         self.buat_tombol_aksi(
-            popup, "clock",
+            popup, "gear",
             "Custom duration",
             "Set a custom auto-delete timer.",
-            self.CYAN, self.CYAN_HOVER,
+            self.SLATE, self.SLATE_HOVER, self.SLATE_BORDER,
             lambda: self._buka_dialog_custom_durasi(popup, pilih_aksi)
         )
 
@@ -508,30 +554,31 @@ class UIManager:
             popup, "bell",
             "Remind me later",
             "Decide what to do with this file later.",
-            self.SLATE, self.SLATE_HOVER,
+            self.SLATE, self.SLATE_HOVER, self.SLATE_BORDER,
             lambda: pilih_aksi("tanya_nanti")
         )
 
         self.buat_tombol_aksi(
             popup, "save",
             "Keep permanently",
-            "Prevent automatic deletion.",
-            self.GREEN, self.GREEN_HOVER,
+            "Save this file and prevent automatic deletion.",
+            self.GREEN, self.GREEN_HOVER, self.GREEN_BORDER,
             lambda: pilih_aksi("permanen")
         )
 
         tk.Label(
             popup,
             text="Choose an action to continue",
-            font=("Segoe UI", 8),
+            font=("Segoe UI", 9),
             bg=self.BG,
             fg=self.MUTED
-        ).pack(pady=(6, 10))
+        ).pack(pady=(10, 14))
 
         return popup
 
-   
-    # POP-UP 2: TIME TO REVIEW 
+    
+    # POP-UP 2: TIME TO REVIEW
+    
     def popup_pengingat(self, nama_file, callback):
         popup = tk.Toplevel(self.root)
         popup.title("🐼 Panda Cleaner")
@@ -547,7 +594,7 @@ class UIManager:
         )
 
         self.buat_kartu_file(popup, nama_file)
-        self.buat_label_pertanyaan(popup, "Keep or delete this file?")
+        self.buat_label_pertanyaan(popup, "Would you like to keep or delete this file?")
 
         def konfirmasi_hapus():
             yakin = messagebox.askyesno(
@@ -566,8 +613,8 @@ class UIManager:
         self.buat_tombol_aksi(
             popup, "trash",
             "Delete File",
-            "Remove from your Downloads folder.",
-            self.RED, self.RED_HOVER,
+            "Permanently remove this file from Downloads.",
+            self.RED, self.RED_HOVER, self.RED_BORDER,
             konfirmasi_hapus
         )
 
@@ -575,42 +622,55 @@ class UIManager:
             popup, "save",
             "Keep File",
             "Keep this file permanently.",
-            self.BLUE, self.BLUE_HOVER,
+            self.BLUE, self.BLUE_HOVER, self.BLUE_BORDER,
             pilih_simpan
         )
 
         tk.Label(
             popup,
             text="Your files, your choice.",
-            font=("Segoe UI", 8),
+            font=("Segoe UI", 9),
             bg=self.BG,
             fg=self.MUTED
-        ).pack(pady=(8, 10))
+        ).pack(pady=(12, 14))
 
         return popup
 
-#UJI COBA
+
+# ==========================================
+# UJI COBA 
+# ==========================================      
 if __name__ == "__main__":
     root = tk.Tk()
     root.withdraw()
 
-    jendela_aktif = []
-
-    def saat_aksi_dipilih(nama_file, aksi):
-        print(f"[LOG] File: {nama_file} -> Aksi: {aksi}")
-        root.after(100, cek_jendela)
-
-    def cek_jendela():
-        if not any(w.winfo_exists() for w in jendela_aktif):
-            root.destroy()
-
     ui = UIManager(root)
 
-    win1 = ui.popup_file_baru("Materi_Kalkulus_UAS.pdf", saat_aksi_dipilih)
-    win1.geometry("+100+40")
+    # Atur berapa menit jeda sebelum "Time to Review"
+    JEDA_PENGINGAT_MENIT = 0.1
+    JEDA_MILIDETIK = int(JEDA_PENGINGAT_MENIT * 60 * 1000)
 
-    win2 = ui.popup_pengingat("Materi_Kalkulus_UAS.pdf", saat_aksi_dipilih)
-    win2.geometry("+490+80")
+    def saat_aksi_review(nama_file, aksi):
+        print(f"[LOG REVIEW] File: {nama_file} -> Keputusan akhir: {aksi}")
+        root.destroy()
 
-    jendela_aktif.extend([win1, win2])
+    def saat_aksi_file_baru(nama_file, aksi):
+        print(f"[LOG] File: {nama_file} -> Aksi: {aksi}")
+
+        if aksi == "tanya_nanti":
+            print(f"[TIMER] Menunggu {JEDA_PENGINGAT_MENIT} menit sebelum memunculkan 'Time to Review!'...")
+            # Jadwalkan pop-up "Time to Review!" muncul setelah jeda menit
+            root.after(JEDA_MILIDETIK, lambda: munculkan_review(nama_file))
+        else:
+            root.destroy()
+
+    def munculkan_review(nama_file):
+        win_review = ui.popup_pengingat(nama_file, saat_aksi_review)
+        win_review.geometry("+120+80")
+        win_review.lift()
+        win_review.focus_force()
+
+    win1 = ui.popup_file_baru("Materi_Kalkulus_UAS.pdf", saat_aksi_file_baru)
+    win1.geometry("+120+50")
+
     root.mainloop()

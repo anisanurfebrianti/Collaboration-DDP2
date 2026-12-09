@@ -1,6 +1,4 @@
-# ====================================================================
-# BAGIAN 0 (HARUS PALING ATAS): persiapan supaya aman jalan di latar belakang
-# ====================================================================
+
 import sys
 import socket
 from pathlib import Path
@@ -29,10 +27,11 @@ import tkinter as tk
 
 import config
 from timer_manager import TimerManager
-from ui_popup import ask_user, _enable_high_dpi_awareness
+from datetime import timedelta
+from yaallahjanganeror import UIManager   # tampilan pop-up 
 from watcher import buat_observer
 
-# Ikon tray bersifat opsional: kalau pystray/pillow belum di-install, program tetap jalan.
+# Ikon tray 
 try:
     import pystray
     from PIL import Image, ImageDraw
@@ -42,7 +41,7 @@ except ImportError:
 # --------------------------------------------------------------------
 # Data bersama
 # --------------------------------------------------------------------
-antrean = queue.Queue()               # kotak surat: path file yang menunggu ditanyakan
+antrean = queue.Queue()               # kotak surat: (jenis, path), jenis = "baru" atau "pengingat"
 sedang_popup = False                  # True kalau masih ada pop-up yang terbuka
 sudah_antre = set()                   # path yang sedang antre / sedang ditampilkan (cegah dobel)
 permintaan_keluar = threading.Event() # diisi oleh menu tray "Keluar"
@@ -51,21 +50,29 @@ FILE_AKTIF = config.DATA_FILE.with_name("terakhir_aktif.txt")   # kapan program 
 FILE_TANYA = config.DATA_FILE.with_name("jadwal_tanya.json")    # jadwal "tanyakan lagi"
 
 
-# --------------------------------------------------------------------
-# LANGKAH A: fungsi yang DIBERIKAN ke watcher / timer (jalan di thread lain)
-# --------------------------------------------------------------------
+
+# fungsi yang DIBERIKAN ke watcher / timer (jalan di thread lain)
+
 def file_selesai(path):
     # Hanya menaruh ke antrean. JANGAN menyentuh tkinter di sini.
     path = os.path.abspath(str(path))
     if path in sudah_antre:
         return
     sudah_antre.add(path)
-    antrean.put(path)
+    antrean.put(("baru", path))
 
 
-# --------------------------------------------------------------------
-# LANGKAH B: main mengecek antrean (thread utama)
-# --------------------------------------------------------------------
+def file_pengingat(path):
+    # Dipanggil timer_tanya saat jeda "tanyakan lagi" habis -> tampilkan pop-up "Time to Review!"
+    path = os.path.abspath(str(path))
+    if path in sudah_antre:
+        return
+    sudah_antre.add(path)
+    antrean.put(("pengingat", path))
+
+
+
+# main mengecek antrean (thread utama)
 def cek_antrean():
     global sedang_popup
 
@@ -74,37 +81,68 @@ def cek_antrean():
         return
 
     if not sedang_popup and not antrean.empty():
-        path = antrean.get()
+        jenis, path = antrean.get()
         if not os.path.exists(path):   # file sudah hilang sebelum sempat ditanyakan
             sudah_antre.discard(path)
         else:
             sedang_popup = True
-            ask_user(root, Path(path), config.DURATIONS,
-                     lambda hasil, p=path: hasil_popup(p, hasil))
+            nama = os.path.basename(path)
+            if jenis == "baru":
+                ui.popup_file_baru(nama, lambda _nama, aksi, p=path: hasil_popup(p, aksi))
+            else:
+                ui.popup_pengingat(nama, lambda _nama, aksi, p=path: hasil_pengingat(p, aksi))
     root.after(200, cek_antrean)
 
 
-# --------------------------------------------------------------------
-# LANGKAH C: pop-up selesai, jalankan pilihan pengguna
-# --------------------------------------------------------------------
-def hasil_popup(path, hasil):
+
+# pop-up selesai, jalankan pilihan pengguna
+def ubah_ke_timedelta(aksi):
+    """Ubah kode aksi dari pop-up menjadi (timedelta, label), atau None kalau bukan durasi."""
+    if aksi == "1_hari":
+        return timedelta(days=1), "1 Hari"
+    if aksi == "1_minggu":
+        return timedelta(weeks=1), "1 Minggu"
+    if aksi.startswith("custom_"):                 # contoh: "custom_3_days"
+        _, angka, satuan = aksi.split("_")
+        angka = int(angka)
+        satuan_detik = {
+            "seconds": 1, "minutes": 60, "hours": 3600, "days": 86400,
+            "weeks": 7 * 86400, "months": 30 * 86400, "years": 365 * 86400,
+        }
+        return timedelta(seconds=angka * satuan_detik[satuan]), f"{angka} {satuan}"
+    return None
+
+
+def hasil_popup(path, aksi):
     global sedang_popup
     sedang_popup = False
     sudah_antre.discard(path)
-    pilihan = hasil["pilihan"]
 
-    if pilihan == "hapus":
-        timer.add_file(path, hasil["durasi"].total_seconds(), label=str(hasil["durasi"]))
-    elif pilihan == "permanen":
+    durasi = ubah_ke_timedelta(aksi)
+    if durasi is not None:
+        timer.add_file(path, durasi[0].total_seconds(), label=durasi[1])
+    elif aksi == "permanen":
         print(f"[Permanen] dibiarkan di Downloads: {path}")
-    elif pilihan == "tanya_lagi":
+    elif aksi == "tanya_nanti":
         # DISIMPAN ke file (bukan hanya di memori), jadi tetap ada walau program dimatikan
         timer_tanya.add_file(path, config.REMIND_AGAIN_MINUTES * 60, label="Tanya lagi")
 
 
-# --------------------------------------------------------------------
-# FITUR BARU 1: mengingat kapan program terakhir hidup
-# --------------------------------------------------------------------
+def hasil_pengingat(path, aksi):
+    global sedang_popup
+    sedang_popup = False
+    sudah_antre.discard(path)
+
+    if aksi == "hapus":
+        handler.hapus_ke_trash(path)             # ke Recycle Bin
+    elif aksi == "simpan":
+        print(f"[Disimpan] dibiarkan di Downloads: {path}")
+    else:                                        # jendela ditutup dengan tombol X
+        timer_tanya.add_file(path, config.REMIND_AGAIN_MINUTES * 60, label="Tanya lagi")
+
+
+
+# mengingat kapan program terakhir hidup
 def baca_terakhir_aktif():
     try:
         return float(FILE_AKTIF.read_text().strip())
@@ -126,9 +164,7 @@ def simpan_berkala():
     root.after(30000, simpan_berkala)
 
 
-# --------------------------------------------------------------------
-# FITUR BARU 2: mendeteksi file yang masuk saat program mati
-# --------------------------------------------------------------------
+# mendeteksi file yang masuk saat program mati
 def nama_file_valid(nama):
     if nama.lower().endswith(tuple(config.TEMP_EXTENSIONS)):
         return False
@@ -161,9 +197,7 @@ def pindai_file_saat_mati(batas_waktu):
     print(f"[Pindai] {jumlah} file baru ditemukan yang masuk saat program mati")
 
 
-# --------------------------------------------------------------------
-# FITUR BARU 3: ikon tray dengan menu "Keluar"
-# --------------------------------------------------------------------
+#ikon tray dengan menu "Keluar"
 def buat_ikon_tray():
     if pystray is None:
         print("[Tray] pystray/pillow belum di-install, program jalan tanpa ikon tray")
@@ -182,12 +216,11 @@ def buat_ikon_tray():
     return pystray.Icon("autodelete", gambar, "Auto Delete Downloads", menu)
 
 
-# --------------------------------------------------------------------
+
 # Menyalakan semuanya
-# --------------------------------------------------------------------
-_enable_high_dpi_awareness()
 root = tk.Tk()
 root.withdraw()
+ui = UIManager(root)
 
 observer, handler = buat_observer(config.DOWNLOADS_DIR, file_selesai)
 
@@ -199,7 +232,7 @@ timer = TimerManager(
 )
 # timer 2: saat waktu habis -> file ditanyakan lagi lewat pop-up
 timer_tanya = TimerManager(
-    on_expire_callback=file_selesai,
+    on_expire_callback=file_pengingat,
     schedule_file=FILE_TANYA,
     check_interval=config.CHECK_INTERVAL_SEC,
 )
@@ -229,6 +262,11 @@ except KeyboardInterrupt:
     pass
 finally:
     simpan_terakhir_aktif()
+    # File yang masih antre / pop-upnya sedang terbuka saat program ditutup: simpan ke
+    # jadwal "tanya lagi" (waktu 0) supaya langsung ditanyakan begitu program dinyalakan lagi.
+    for p in list(sudah_antre):
+        if os.path.exists(p):
+            timer_tanya.add_file(p, 0, label="Belum dijawab")
     if ikon is not None:
         ikon.stop()
     timer.stop()

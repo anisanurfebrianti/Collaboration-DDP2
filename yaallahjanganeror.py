@@ -419,7 +419,7 @@ class UIManager:
         entry_angka.focus_set()
 
         satuan_var = tk.StringVar(value="Days")
-        opsi_satuan = ["Minutes", "Hours", "Days", "Weeks", "Months", "Years"]
+        opsi_satuan = ["Seconds", "Minutes", "Hours", "Days", "Weeks", "Months", "Years"]
         dropdown = tk.OptionMenu(input_row, satuan_var, *opsi_satuan)
         dropdown.configure(
             font=("Segoe UI", 10, "bold"),
